@@ -1,0 +1,8 @@
+/node_modules
+/.next
+/data
+/data-raw
+/server
+/server.mjs
+/render.yaml
+/.claude

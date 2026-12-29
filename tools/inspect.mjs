@@ -1,0 +1,15 @@
+import fs from 'fs';
+const d=JSON.parse(fs.readFileSync('data-raw/osm.json')).elements;
+const c=(a,f)=>{const m={};a.forEach(e=>{const k=f(e);m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,40).map(x=>x.join(':')).join('  ')};
+const lon0=77.6085,lat0=12.9738;const P=g=>[Math.round((g.lon-lon0)*111320*Math.cos(lat0*Math.PI/180)),Math.round(-(g.lat-lat0)*110574)];
+const hw=d.filter(e=>e.type=='way'&&e.tags?.highway);
+console.log('HW',c(hw,e=>e.tags.highway));
+const b=d.filter(e=>e.tags?.building);console.log('B',b.length,c(b,e=>e.tags['building:levels']||'-'),'h',b.filter(e=>e.tags.height).length);
+console.log('RAIL',c(d.filter(e=>e.tags?.railway),e=>e.type+e.tags.railway+'/'+(e.tags.bridge||'')+(e.tags.tunnel||'')+'/'+(e.tags.name||'')+'/l'+(e.tags.layer||'')));
+d.filter(e=>e.type=='way'&&/^(subway|light_rail|construction|platform|station)$/.test(e.tags?.railway||'')).forEach(e=>console.log('  rail',e.tags.railway,e.tags.name,e.tags.bridge,e.tags.tunnel,e.geometry.filter((_,i,a)=>i%Math.ceil(a.length/8)==0||i==a.length-1).map(P).join(' ')));
+console.log('BRIDGES');hw.filter(e=>e.tags.bridge||e.tags.layer).forEach(e=>console.log('  ',e.tags.highway,e.tags.name,'layer',e.tags.layer,e.tags.tunnel||'',P(e.geometry[0]),P(e.geometry.at(-1))));
+console.log('NAMED ROADS');const nm={};hw.filter(e=>e.tags.name&&!/footway|steps/.test(e.tags.highway)).forEach(e=>{const n=nm[e.tags.name]??={t:new Set,o:new Set,l:new Set,x:[1e9,-1e9],z:[1e9,-1e9]};n.t.add(e.tags.highway);n.o.add(e.tags.oneway||'no');n.l.add(e.tags.lanes);e.geometry.map(P).forEach(([x,z])=>{n.x=[Math.min(n.x[0],x),Math.max(n.x[1],x)];n.z=[Math.min(n.z[0],z),Math.max(n.z[1],z)]})});
+Object.entries(nm).filter(([k,v])=>v.x[1]-v.x[0]+v.z[1]-v.z[0]>250).forEach(([k,v])=>console.log('  ',k,[...v.t].join(),'ow',[...v.o].join(),'ln',[...v.l].join(),v.x,v.z));
+console.log('LANDMARKS');d.filter(e=>/garuda|metro|kumble|trinity|utility|barton|mayo|parade|chinnaswamy|koshy|1 mg|cubbon|church|oberoi|taj|circle|junction/i.test(e.tags?.name||'')&&!e.tags.highway?.match(/^(res|prim|sec|ter|serv)/)).slice(0,90).forEach(e=>{const g=e.type=='node'?e:e.geometry?.[0]||{lon:e.bounds.minlon,lat:e.bounds.minlat};console.log('  ',e.type,e.tags.name,e.tags.building||e.tags.amenity||e.tags.shop||e.tags.railway||e.tags.leisure||e.tags.highway||'',P(g).join())});
+const n=d.filter(e=>e.type=='node');console.log('nodes named',n.filter(e=>e.tags?.name).length,'kn',n.filter(e=>e.tags?.['name:kn']).length,'signals',n.filter(e=>e.tags?.highway=='traffic_signals').length,'trees',n.filter(e=>e.tags?.natural=='tree').length);
+console.log(c(d.filter(e=>e.type=='way'&&(e.tags?.leisure||e.tags?.landuse||e.tags?.natural)),e=>e.tags.leisure||e.tags.landuse||e.tags.natural));

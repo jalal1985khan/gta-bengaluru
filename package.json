@@ -1,0 +1,1 @@
+{"name":"namma-speed","version":"0.1.0","private":true,"scripts":{"dev":"node server.mjs --dev","build":"next build","start":"node server.mjs","bake":"node tools/bake.mjs"},"dependencies":{"@fontsource/barlow-condensed":"^6.0.1","clipper-lib":"^6.4.2","next":"^15.5.31","react":"^19.3.1","react-dom":"^19.3.1","three":"^0.188.0","ws":"^8.23.4"}}

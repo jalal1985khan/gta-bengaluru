@@ -1,0 +1,9 @@
+/node_modules
+/server/node_modules
+/.next
+/data
+/server/data
+.env
+.env.*
+.DS_Store
+.vercel
